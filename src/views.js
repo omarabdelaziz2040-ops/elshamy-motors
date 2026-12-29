@@ -73,7 +73,7 @@ function header(settings, { active = '', transparent = false } = {}) {
       ${brandMark(settings, 42)}
       <span class="brand-text">
         <span class="brand-name">${esc(settings.showroom_name)}</span>
-        <span class="brand-sub">سيارات مستعملة</span>
+        <span class="brand-sub">زيرو ومستعمل وتقسيط</span>
       </span>
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
@@ -118,7 +118,7 @@ function footer(settings, { total = 0 } = {}) {
         ${brandMark(settings, 44)}
         <span class="brand-text">
           <span class="brand-name">${esc(settings.showroom_name)}</span>
-          <span class="brand-sub">سيارات مستعملة</span>
+          <span class="brand-sub">زيرو ومستعمل وتقسيط</span>
         </span>
       </div>
       <p class="footer-tagline">${esc(settings.tagline)}</p>
@@ -348,7 +348,7 @@ function homePage({ settings, cars, filters, facets, counts, sold, total, page, 
     : '';
 
   return `${head({
-    title: `${settings.showroom_name} — سيارات مستعملة للبيع في مصر`,
+    title: `${settings.showroom_name} — زيرو ومستعمل وتقسيط في المقطم`,
     description: `${settings.tagline}. ${counts.available} عربية متاحة دلوقتي بأسعار ومواصفات كاملة، ومعاينة في المعرض.`,
     canonical,
   })}
