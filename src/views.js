@@ -369,7 +369,7 @@ ${header(settings, { active: 'home' })}
         <dl class="hero__stats">
           <div><dt>عربيات متاحة</dt><dd>${num(counts.available)}</dd></div>
           <div><dt>زيرو</dt><dd>${num(counts.newCars || 0)}</dd></div>
-          <div><dt>ماركات</dt><dd>${num(counts.makes)}</dd></div>
+          <div><dt>مستعمل</dt><dd>${num(counts.usedCars || 0)}</dd></div>
         </dl>
       </div>
       <div class="hero__card">
