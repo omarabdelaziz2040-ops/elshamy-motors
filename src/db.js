@@ -438,7 +438,9 @@ function counts() {
   const sold = db.prepare("SELECT COUNT(*) AS n FROM cars WHERE status='sold'").get().n;
   const makes = db.prepare("SELECT COUNT(DISTINCT make) AS n FROM cars WHERE status='available'").get().n;
   const isNew = db.prepare("SELECT COUNT(*) AS n FROM cars WHERE status='available' AND condition='new'").get().n;
-  return { available, sold, makes, newCars: isNew };
+  // كل عربية متاحة مش زيرو بتتحسب مستعمل، زي ما البادج بيعرضها — عشان الأرقام تساوي الإجمالي دايماً
+  const used = Math.max(0, available - isNew);
+  return { available, sold, makes, newCars: isNew, usedCars: used };
 }
 
 function stats() {
