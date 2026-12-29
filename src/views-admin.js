@@ -119,7 +119,7 @@ function listPage({ settings, cars, stats, admin, flash, filter = 'all', q = '' 
         </div>
       </td>
       <td data-label="السعر">${hasPrice(c)
-        ? `<strong>${num(c.price)}</strong> <small>${esc(settings.currency)}</small>`
+        ? `<strong>${num(c.price)}</strong> <small>${esc(settings.currency)}</small>${c.price_note ? `<br><small>${esc(c.price_note)}</small>` : ''}`
         : `<span class="ask-pill">عند الاتصال</span>${c.price_note ? ` <small>${esc(c.price_note)}</small>` : ''}`}</td>
       <td data-label="الحالة">${statusBadge(c)}</td>
       <td data-label="صور">${num(c.photo_count || 0)}</td>
