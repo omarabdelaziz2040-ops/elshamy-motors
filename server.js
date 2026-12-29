@@ -70,7 +70,7 @@ function parseFilters(qs) {
     sort,
     status,
     page: Math.max(1, parseInt(qs.get('page'), 10) || 1),
-    perPage: 12,
+    perPage: 24,
   };
 }
 
