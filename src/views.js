@@ -24,7 +24,7 @@ const {
   withParams,
 } = require('./util');
 
-const PRICE_STEPS = [0, 400000, 600000, 800000, 1000000, 1500000, 2000000, 3000000];
+const PRICE_STEPS = [0, 400000, 600000, 800000, 1000000, 1500000, 2000000, 3000000, 4000000, 6000000];
 
 function logoSvg(size = 40) {
   return `<svg class="brand-mark" viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true" focusable="false">
@@ -180,7 +180,7 @@ function carCard(car, settings, { compact = false } = {}) {
     </ul>
     <div class="card-foot">
       <a class="card-link" href="${href}">شوف التفاصيل <span aria-hidden="true">←</span></a>
-      <a class="btn btn--wa btn--xs" href="${waLink(settings.whatsapp, carMessage(car, settings))}" target="_blank" rel="noopener">${waIcon(15)} ${hasPrice(car) ? 'واتساب' : 'اسأل عن السعر'}</a>
+      <a class="btn btn--wa btn--xs" href="${waLink(settings.whatsapp, carMessage(car, settings))}" target="_blank" rel="noopener">${waIcon(15)} ${hasPrice(car) ? 'واتساب' : 'تواصل معنا'}</a>
     </div>
   </div>
 </article>`;
@@ -493,18 +493,20 @@ function detailPage({ settings, car, photos, similar, canonical, origin }) {
     color: car.color || undefined,
     sku: car.code,
     image: photos.length ? `${origin}/uploads/${photos[0].filename}` : undefined,
-    offers: {
-      '@type': 'Offer',
-      price: car.price,
-      priceCurrency: 'EGP',
-      availability: sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-      seller: { '@type': 'AutoDealer', name: settings.showroom_name },
-    },
+    offers: hasPrice(car)
+      ? {
+          '@type': 'Offer',
+          price: car.price,
+          priceCurrency: 'EGP',
+          availability: sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+          seller: { '@type': 'AutoDealer', name: settings.showroom_name },
+        }
+      : undefined,
   }).replace(/</g, '\\u003c')}</script>`;
 
   return `${head({
-    title: `${carTitle(car)} — ${money(car.price, settings.currency)} | ${settings.showroom_name}`,
-    description: `${carTitle(car)} موديل ${car.year}، ${num(car.km)} كم، ${transmissionLabel(car.transmission)}. السعر ${money(car.price, settings.currency)}. ${settings.showroom_name}.`,
+    title: `${carTitle(car)}${hasPrice(car) ? ` — ${money(car.price, settings.currency)}` : ''} | ${settings.showroom_name}`,
+    description: `${carTitle(car)} موديل ${car.year}، ${num(car.km)} كم، ${transmissionLabel(car.transmission)}. ${hasPrice(car) ? `السعر ${money(car.price, settings.currency)}.` : 'السعر عند الاتصال.'} ${settings.showroom_name}.`,
     canonical,
     jsonld,
   })}
@@ -544,7 +546,7 @@ ${header(settings, { active: 'stock' })}
                 <strong>السعر عند الاتصال</strong>
                 <span>كلّمنا واتساب ونقولك السعر والتفاصيل على طول</span>
               </div>
-              <a class="btn btn--wa" href="${wa}" target="_blank" rel="noopener">${waIcon(18)} اسأل عن السعر</a>
+              <a class="btn btn--wa" href="${wa}" target="_blank" rel="noopener">${waIcon(18)} تواصل معنا</a>
             </div>`}
         ${hasDown(car)
           ? `<div class="car-down">
