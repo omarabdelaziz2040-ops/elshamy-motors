@@ -72,6 +72,7 @@ function shellHtml({ title, description, logoMark }) {
 <link rel="preload" href="${BASE}/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${BASE}/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="${BASE}/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="${BASE}/data/home.json" as="fetch" type="application/json" crossorigin>
 <style>
   html { background: #0e141b; }
   body { margin: 0; background: #ffffff; font-family: 'Cairo', 'Noto Sans Arabic', system-ui, sans-serif; }

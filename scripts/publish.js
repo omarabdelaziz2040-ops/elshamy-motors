@@ -36,15 +36,18 @@ function main() {
     process.exit(1);
   }
 
-  console.log('1/3 بناء القشرة الثابتة...');
+  console.log('1/4 بناء القشرة الثابتة...');
   run(process.execPath, [path.join(ROOT, 'scripts', 'build-shell.js')], { cwd: ROOT, stdio: 'inherit' });
+
+  console.log('2/4 سحب بيانات العربيات والصور من التطبيق...');
+  run(process.execPath, [path.join(ROOT, 'scripts', 'snapshot.js')], { cwd: ROOT, stdio: 'inherit' });
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'elshamy-publish-'));
   const url = `https://x-access-token:${TOKEN}@github.com/${OWNER}/${REPO}.git`;
-  console.log('2/3 تنزيل المستودع...');
+  console.log('3/4 تنزيل المستودع...');
   run('git', ['clone', '--depth', '1', '--branch', BRANCH, url, tmp]);
 
-  console.log('3/3 نسخ الملفات ورفعها...');
+  console.log('4/4 نسخ الملفات ورفعها...');
   fs.rmSync(path.join(tmp, 'docs'), { recursive: true, force: true });
   copyDir(DOCS, path.join(tmp, 'docs'));
 

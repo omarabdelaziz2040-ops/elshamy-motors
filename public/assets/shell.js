@@ -65,7 +65,7 @@
         var attr = a === 0 ? 'href' : 'src';
         var v = el.getAttribute(attr);
         if (!v || v.charAt(0) !== '/') continue;
-        if (v.indexOf('/uploads/') === 0) el.setAttribute(attr, API + v);
+        if (v.indexOf('/uploads/') === 0) el.setAttribute(attr, BASE + v);
         else if (v.indexOf('/assets/') === 0 || v === '/favicon.svg') el.setAttribute(attr, BASE + v);
         else if (v.indexOf('/admin') === 0) el.setAttribute(attr, API + v);
         else if (v === '/' || v.indexOf('/#') === 0) el.setAttribute(attr, BASE + v);
@@ -100,9 +100,16 @@
 
   function showError() {
     root.innerHTML =
-      '<div class="boot-error"><h1>مش قادرين نحمّل بيانات العربيات</h1>' +
-      '<p>يمكن النت قطع أو الموقع بيصحى دلوقتي. جرّب تاني.</p>' +
-      '<button type="button" onclick="location.reload()">جرّب تاني</button></div>';
+      '<div style="min-height:70vh;display:grid;place-items:center;padding:48px 20px;background:var(--canvas,#f5f6f8)">' +
+      '<div style="max-width:420px;text-align:center;background:var(--paper,#fff);border:1px solid var(--line,#e4e8ed);' +
+      'border-radius:var(--radius,18px);padding:32px 26px;box-shadow:var(--shadow-sm,0 1px 3px rgba(16,24,40,.08))">' +
+      '<div style="width:56px;height:56px;margin:0 auto 16px;border-radius:16px;overflow:hidden;background:var(--accent,#b31f2f);display:grid;place-items:center">' +
+      '<img src="' + BASE + '/assets/logo.jpg" alt="" width="56" height="56" style="width:56px;height:56px;object-fit:cover;display:block"></div>' +
+      '<h1 style="margin:0 0 8px;font-size:1.12rem;font-weight:800;color:var(--text,#1c2530)">مش قادرين نحمّل بيانات العربيات</h1>' +
+      '<p style="margin:0 0 20px;font-size:.9rem;line-height:1.7;color:var(--muted,#6b7683)">يمكن النت قطع في النص. جرّب تحديث الصفحة وهتلاقي كل حاجة زي ما هي.</p>' +
+      '<button type="button" onclick="location.reload()" class="btn btn--primary" style="font:inherit;font-weight:700;color:#fff;' +
+      'background:var(--accent,#b31f2f);border:0;border-radius:12px;padding:12px 26px;cursor:pointer">جرّب تاني</button>' +
+      '</div></div>';
     root.classList.add('is-ready');
     window.__perf.contentPaintedAt = performance.now();
     hideBoot();
@@ -110,7 +117,7 @@
 
   function fetchJSON(path) {
     if (cache[path]) return Promise.resolve(cache[path]);
-    return fetch(API + path, { mode: 'cors', cache: 'no-store' }).then(function (res) {
+    return fetch(BASE + path, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json().then(function (data) {
         cache[path] = data;
@@ -128,10 +135,10 @@
     }
     var carMatch = /^\/car\/(\d+)$/.exec(path);
     var job = carMatch
-      ? fetchJSON('/api/car/' + carMatch[1]).then(function (props) {
+      ? fetchJSON('/data/car-' + carMatch[1] + '.json').then(function (props) {
           return window.Views.detailPage(props);
         })
-      : fetchJSON('/api/home' + (query || '')).then(function (props) {
+      : fetchJSON('/data/home.json').then(function (props) {
           return window.Views.homePage(props);
         });
 
@@ -147,7 +154,7 @@
         else window.scrollTo(0, 0);
       })
       .catch(function () {
-        if (!cache['/api/home']) showError();
+        if (!cache['/data/home.json']) showError();
       });
   }
 
@@ -188,8 +195,8 @@
       var a = e.target.closest ? e.target.closest('a') : null;
       if (!a) return;
       var m = new RegExp('^' + BASE + '/car/(\\d+)$').exec(a.getAttribute('href') || '');
-      if (m && !cache['/api/car/' + m[1]]) {
-        fetchJSON('/api/car/' + m[1]).catch(function () {});
+      if (m && !cache['/data/car-' + m[1] + '.json']) {
+        fetchJSON('/data/car-' + m[1] + '.json').catch(function () {});
       }
     },
     { passive: true }
