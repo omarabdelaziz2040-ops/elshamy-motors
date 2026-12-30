@@ -1,0 +1,15 @@
+# إعداد Cloudflare Pages + D1 + KV
+# بعد إنشاء الحساب:  npx wrangler d1 create elshamy-motors   ثم حط الـ id تحت
+name = "elshamy-motors"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elshamy-motors"
+database_id = "PUT_D1_DATABASE_ID_HERE"
+
+[[kv_namespaces]]
+binding = "UPLOADS"
+id = "PUT_KV_NAMESPACE_ID_HERE"
