@@ -1,6 +1,49 @@
 window.__siteInit = function () {
   'use strict';
 
+  // شاشة الاستقبال: بتتشال أول ما الصفحة تبقى جاهزة، وبتحفظ إن الزائر شافها
+  var boot = document.getElementById('boot');
+  if (boot && !document.documentElement.classList.contains('skip-boot')) {
+    var hideBoot = function () {
+      boot.classList.add('is-done');
+      setTimeout(function () { boot.style.display = 'none'; }, 320);
+      try { sessionStorage.setItem('elshamy_seen', '1'); } catch (e) {}
+    };
+    var bootShown = performance.now();
+    var finish = function () {
+      var left = Math.max(0, 260 - (performance.now() - bootShown));
+      setTimeout(hideBoot, left);
+    };
+    if (document.readyState === 'complete') finish();
+    else window.addEventListener('load', finish, { once: true });
+    setTimeout(finish, 1800); // ما تفضلش واقفة لو حاجة علّقت
+  }
+
+  // شريط تقدم رفيع لو التحميل اتأخر
+  var bar = document.getElementById('pageload');
+  if (bar && document.readyState !== 'complete') {
+    var barTimer = setTimeout(function () {
+      bar.classList.add('is-on');
+      var fill = bar.firstElementChild;
+      if (fill) fill.style.width = '62%';
+    }, 260);
+    window.addEventListener('load', function () {
+      clearTimeout(barTimer);
+      var fill = bar.firstElementChild;
+      if (fill) fill.style.width = '100%';
+      setTimeout(function () { bar.classList.remove('is-on'); }, 260);
+    }, { once: true });
+  }
+
+  // صور الكروت بتظهر بنعومة أول ما تتحمّل
+  document.querySelectorAll('.card-media img').forEach(function (img) {
+    if (img.complete && img.naturalWidth > 0) img.classList.add('is-loaded');
+    else {
+      img.addEventListener('load', function () { img.classList.add('is-loaded'); }, { once: true });
+      img.addEventListener('error', function () { img.classList.add('is-loaded'); }, { once: true });
+    }
+  });
+
   var header = document.querySelector('[data-header]');
   if (header) {
     var onScroll = function () {

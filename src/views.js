@@ -61,8 +61,49 @@ function head({ title, description, canonical, css = '/assets/site.css', jsonld 
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){try{if(sessionStorage.getItem('elshamy_seen')==='1'){document.documentElement.className+=' skip-boot';}}catch(e){}})();</script>
+<style>
+  /* شاشة الاستقبال — بتظهر أول زيارة في الجلسة وبتهدى لوحدها */
+  .boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+    background:radial-gradient(120% 120% at 50% 0%, #1a2330 0%, #0e141b 62%, #0b1015 100%);
+    color:#fff;opacity:1;transition:opacity .28s ease}
+  .skip-boot .boot{display:none}
+  .boot.is-done{opacity:0;pointer-events:none}
+  .boot__inner{text-align:center;padding:0 28px;transform:translateY(-2vh)}
+  .boot__logo{width:74px;height:74px;margin:0 auto 18px;border-radius:20px;overflow:hidden;background:var(--accent,#b31f2f);
+    display:grid;place-items:center;box-shadow:0 18px 40px -18px rgba(179,31,47,.9)}
+  .boot__logo img,.boot__logo svg{width:100%;height:100%;object-fit:cover;display:block}
+  .boot__name{font-size:1.42rem;font-weight:800}
+  .boot__sub{margin-top:6px;font-size:.92rem;color:rgba(255,255,255,.62)}
+  .boot__bar{position:relative;width:168px;height:3px;margin:22px auto 0;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden}
+  .boot__bar span{position:absolute;inset:0;width:40%;border-radius:999px;background:linear-gradient(90deg,#b31f2f,#e0452b);
+    animation:bootSlide 1.15s cubic-bezier(.45,0,.55,1) infinite}
+  @keyframes bootSlide{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+  @media (prefers-reduced-motion:reduce){.boot__bar span{animation-duration:2.6s}}
+  /* شريط تقدم رفيع لو الصفحة اتأخرت في التحميل */
+  .pageload{position:fixed;top:0;left:0;right:0;height:3px;z-index:10000;background:transparent;opacity:0;transition:opacity .2s}
+  .pageload.is-on{opacity:1}
+  .pageload i{display:block;height:100%;width:0;background:var(--accent,#b31f2f);transition:width .3s ease}
+  /* صور الكروت: هيكل مؤقت بدل الفراغ */
+  .card-media{background:linear-gradient(100deg,#eef1f4 20%,#e4e9ee 40%,#eef1f4 60%);background-size:200% 100%;animation:cardShimmer 1.6s linear infinite}
+  .card-media img{opacity:0;transition:opacity .35s ease}
+  .card-media img.is-loaded{opacity:1}
+  @keyframes cardShimmer{0%{background-position:120% 0}100%{background-position:-20% 0}}
+  @media (prefers-reduced-motion:reduce){.card-media{animation:none}}
+</style>
 ${jsonld}
 </head>`;
+}
+
+function bootScreen(settings) {
+  return `<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="boot__inner">
+    <div class="boot__logo">${brandMark(settings, 74)}</div>
+    <div class="boot__name">${esc(settings.showroom_name)}</div>
+    <div class="boot__sub">بنجهّز العربيات…</div>
+    <div class="boot__bar"><span></span></div>
+  </div>
+</div>`;
 }
 
 function header(settings, { active = '', transparent = false } = {}) {
@@ -366,6 +407,8 @@ function homePage({ settings, cars, filters, facets, counts, sold, total, page, 
     canonical,
   })}
 <body class="page-home">
+<div class="pageload" id="pageload" aria-hidden="true"><i></i></div>
+${bootScreen(settings)}
 ${header(settings, { active: 'home' })}
 <main id="main">
   <section class="hero">
@@ -524,6 +567,7 @@ function detailPage({ settings, car, photos, similar, canonical, origin }) {
     jsonld,
   })}
 <body class="page-car">
+${bootScreen(settings)}
 ${header(settings, { active: 'stock' })}
 <main id="main">
   <div class="wrap">
