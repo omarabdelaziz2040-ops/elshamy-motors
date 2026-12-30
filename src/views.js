@@ -151,7 +151,20 @@ function carCard(car, settings, { compact = false } = {}) {
   const sold = car.status === 'sold';
   const img = car.main_photo ? `/uploads/${esc(car.main_photo)}` : '/assets/no-photo.svg';
   const href = `/car/${car.id}`;
-  return `<article class="card${sold ? ' card--sold' : ''}">
+  const dataAttrs = [
+    `data-make="${esc(car.make || '')}"`,
+    `data-model="${esc(car.model || '')}"`,
+    `data-year="${esc(car.year || '')}"`,
+    `data-price="${hasPrice(car) ? Number(car.price) : ''}"`,
+    `data-km="${car.km === null || car.km === undefined ? '' : Number(car.km)}"`,
+    `data-cond="${esc(car.condition || '')}"`,
+    `data-trans="${esc(car.transmission || '')}"`,
+    `data-fuel="${esc(car.fuel || '')}"`,
+    `data-body="${esc(car.body_type || '')}"`,
+    `data-created="${esc(car.created_at || '')}"`,
+    `data-title="${esc(`${carTitle(car)} ${car.code || ''}`)}"`,
+  ].join(' ');
+  return `<article class="card${sold ? ' card--sold' : ''}" ${dataAttrs}>
   <a class="card-media" href="${href}" aria-label="${esc(carTitle(car))}">
     <img src="${img}" alt="${esc(carTitle(car))}" width="1200" height="800" loading="lazy" decoding="async">
     ${sold ? '<span class="stamp">تم البيع</span>' : ''}

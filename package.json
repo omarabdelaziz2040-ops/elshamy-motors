@@ -5,7 +5,9 @@
   "description": "موقع معرض سيارات عربي مع لوحة تحكم لصاحب المعرض",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "shell": "node scripts/build-shell.js",
+    "publish": "node scripts/publish.js"
   },
   "engines": {
     "node": ">=22.5.0"

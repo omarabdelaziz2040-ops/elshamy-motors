@@ -1,4 +1,4 @@
-(function () {
+window.__siteInit = function () {
   'use strict';
 
   var header = document.querySelector('[data-header]');
@@ -39,7 +39,8 @@
   if (filterForm) {
     filterForm.querySelectorAll('[data-autosubmit]').forEach(function (el) {
       el.addEventListener('change', function () {
-        filterForm.submit();
+        if (typeof window.__filterSubmit === 'function') window.__filterSubmit();
+        else filterForm.submit();
       });
     });
     var search = filterForm.querySelector('input[name="q"]');
@@ -48,7 +49,10 @@
       search.addEventListener('input', function () {
         clearTimeout(timer);
         timer = setTimeout(function () {
-          if (search.value.trim().length === 0 || search.value.trim().length >= 2) filterForm.submit();
+          if (search.value.trim().length === 0 || search.value.trim().length >= 2) {
+            if (typeof window.__filterSubmit === 'function') window.__filterSubmit();
+            else filterForm.submit();
+          }
         }, 700);
       });
     }
@@ -109,9 +113,7 @@
     );
     if (cta) observer.observe(cta);
   }
-})();
 
-(function () {
   var box = document.querySelector('[data-finance]');
   if (!box) return;
   var price = Number(box.getAttribute('data-price'));
@@ -154,4 +156,6 @@
 
   downInput.addEventListener('input', render);
   yearsSelect.addEventListener('change', render);
-})();
+};
+
+window.__siteInit();

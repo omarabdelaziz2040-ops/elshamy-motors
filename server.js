@@ -89,50 +89,54 @@ function filtersForView(f) {
 /* -------------------------------- الموقع -------------------------------- */
 
 function handleHome(req, res, url) {
+  html(res, 200, views.homePage(homeProps(req, url)));
+}
+
+function handleCar(req, res, url, id) {
+  const props = carProps(req, id, { countView: true });
+  if (!props) return html(res, 404, views.notFoundPage(dbm.getSettings(), originOf(req) + url.pathname));
+  html(res, 200, views.detailPage(props));
+}
+
+/* --------------------------- بيانات الصفحات (JSON) ------------------------ */
+
+function homeProps(req, url) {
   const filters = parseFilters(url.searchParams);
   const settings = dbm.getSettings();
   const facets = dbm.facets();
   const counts = dbm.counts();
   const result = dbm.searchCars(filters);
   const sold = filters.status === 'available' ? dbm.soldCars(4) : [];
-
-  html(
-    res,
-    200,
-    views.homePage({
-      settings,
-      cars: result.cars,
-      filters,
-      facets,
-      counts,
-      sold,
-      total: result.total,
-      page: result.page,
-      pages: result.pages,
-      canonical: originOf(req) + '/',
-    })
-  );
+  return {
+    settings,
+    cars: result.cars,
+    filters,
+    facets,
+    counts,
+    sold,
+    total: result.total,
+    page: result.page,
+    pages: result.pages,
+    canonical: originOf(req) + '/',
+  };
 }
 
-function handleCar(req, res, url, id) {
+function carProps(req, id, { countView = false } = {}) {
   const settings = dbm.getSettings();
   const car = dbm.getCar(id);
-  if (!car) return html(res, 404, views.notFoundPage(settings, originOf(req) + url.pathname));
+  if (!car) return null;
   const photos = dbm.getPhotos(car.id);
   const similar = dbm.similarCars(car, 3);
-  dbm.bumpViews(car.id);
-  html(
-    res,
-    200,
-    views.detailPage({
-      settings,
-      car,
-      photos,
-      similar,
-      canonical: originOf(req) + `/car/${car.id}`,
-      origin: originOf(req),
-    })
-  );
+  if (countView) dbm.bumpViews(car.id);
+  return { settings, car, photos, similar, canonical: originOf(req) + `/car/${car.id}`, origin: originOf(req) };
+}
+
+function jsonApi(res, data, status = 200) {
+  send(res, status, JSON.stringify(data), {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Cache-Control': 'no-store',
+  });
 }
 
 function handleApiCars(req, res, url) {
@@ -576,6 +580,13 @@ const server = http.createServer(async (req, res) => {
     if (method === 'GET' || method === 'HEAD') {
       if (p === '/' || p === '') return handleHome(req, res, url);
       if (p === '/api/cars') return handleApiCars(req, res, url);
+      if (p === '/api/home') return jsonApi(res, homeProps(req, url));
+      let apiCar = /^\/api\/car\/(\d+)$/.exec(p);
+      if (apiCar) {
+        const props = carProps(req, Number(apiCar[1]), { countView: true });
+        if (!props) return jsonApi(res, { error: 'not_found' }, 404);
+        return jsonApi(res, props);
+      }
       if (p === '/robots.txt') {
         return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${originOf(req)}/sitemap.xml\n`, {
           'Content-Type': 'text/plain; charset=utf-8',
@@ -614,6 +625,14 @@ const server = http.createServer(async (req, res) => {
       m = /^\/admin\/photos\/(\d+)\/delete$/.exec(p);
       if (m) return await handlePhotoDelete(req, res, Number(m[1]));
       return send(res, 404, 'Not found', { 'Content-Type': 'text/plain; charset=utf-8' });
+    }
+
+    if (method === 'OPTIONS') {
+      return send(res, 204, '', {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Max-Age': '86400',
+      });
     }
 
     send(res, 405, 'Method not allowed', { 'Content-Type': 'text/plain; charset=utf-8' });
